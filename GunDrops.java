@@ -37,6 +37,26 @@ public class GunDrops implements ModInitializer {
 
     private Config config = new Config();
 
+    private static final java.util.Map<String, String> AMMO = java.util.Map.ofEntries(
+        java.util.Map.entry("tacz:glock_17", "tacz:9mm"),
+        java.util.Map.entry("tacz:deagle", "tacz:50ae"),
+        java.util.Map.entry("tacz:m1911", "tacz:45acp"),
+        java.util.Map.entry("tacz:ak47", "tacz:762x39"),
+        java.util.Map.entry("tacz:m4a1", "tacz:556x45"),
+        java.util.Map.entry("tacz:hk416d", "tacz:556x45"),
+        java.util.Map.entry("tacz:scar_h", "tacz:308"),
+        java.util.Map.entry("tacz:aug", "tacz:556x45"),
+        java.util.Map.entry("tacz:ump45", "tacz:45acp"),
+        java.util.Map.entry("tacz:hk_mp5a5", "tacz:9mm"),
+        java.util.Map.entry("tacz:uzi", "tacz:9mm"),
+        java.util.Map.entry("tacz:p90", "tacz:57x28"),
+        java.util.Map.entry("tacz:m870", "tacz:12g"),
+        java.util.Map.entry("tacz:aa12", "tacz:12g"),
+        java.util.Map.entry("tacz:m95", "tacz:50bmg"),
+        java.util.Map.entry("tacz:ai_awp", "tacz:338"),
+        java.util.Map.entry("tacz:m249", "tacz:556x45"),
+        java.util.Map.entry("tacz:rpg7", "tacz:rpg_rocket"));
+
     @Override
     public void onInitialize() {
         loadConfig();
@@ -59,6 +79,19 @@ public class GunDrops implements ModInitializer {
             ItemStack stack = new ItemStack(gunItem);
             stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
             Block.dropStack(world, pos, stack);
+
+            String ammoId = AMMO.get(nbt.getString("GunId"));
+            Item ammoItem = Registries.ITEM
+                .getOrEmpty(Identifier.of("tacz", "ammo"))
+                .orElse(null);
+            if (ammoId != null && ammoItem != null) {
+                NbtCompound ammoNbt = new NbtCompound();
+                ammoNbt.putString("AmmoId", ammoId);
+                int count = ammoId.equals("tacz:rpg_rocket") ? 3 : 30;
+                ItemStack ammo = new ItemStack(ammoItem, count);
+                ammo.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(ammoNbt));
+                Block.dropStack(world, pos, ammo);
+            }
         });
     }
 
