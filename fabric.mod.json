@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "taczgundrops",
+  "version": "1.0.0",
+  "name": "TaCZ Gun Drops",
+  "description": "Random TaCZ guns drop from broken blocks.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["com.example.gundrops.GunDrops"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "tacz": "*"
+  }
+}
