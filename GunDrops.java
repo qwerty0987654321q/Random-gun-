@@ -73,7 +73,7 @@ public class GunDrops implements ModInitializer {
             if (gunItem == null) return;
 
             NbtCompound nbt = new NbtCompound();
-            nbt.putString("GunId", config.guns.get(world.random.nextInt(config.guns.size())));
+            nbt.putString("GunId", pickGun(pos.getY(), world.random.nextDouble()));
             nbt.putString("GunFireMode", "SEMI");
 
             ItemStack stack = new ItemStack(gunItem);
@@ -93,6 +93,43 @@ public class GunDrops implements ModInitializer {
                 Block.dropStack(world, pos, ammo);
             }
         });
+    }
+
+    // 0 = пистолеты, 1 = ПП и дробовики, 2 = автоматы, 3 = мощное
+    private static int tier(String gunId) {
+        return switch (gunId) {
+            case "tacz:ump45", "tacz:hk_mp5a5", "tacz:uzi", "tacz:p90", "tacz:m870" -> 1;
+            case "tacz:ak47", "tacz:m4a1", "tacz:hk416d", "tacz:scar_h", "tacz:aug", "tacz:aa12" -> 2;
+            case "tacz:m95", "tacz:ai_awp", "tacz:m249", "tacz:rpg7" -> 3;
+            default -> 0;
+        };
+    }
+
+    // Шансы групп в зависимости от высоты (чем меньше Y, тем глубже)
+    private static double[] tierChances(int y) {
+        if (y >= 48) return new double[] {70, 22, 7, 1};
+        if (y >= 16) return new double[] {40, 35, 20, 5};
+        if (y >= -16) return new double[] {20, 30, 35, 15};
+        return new double[] {5, 20, 45, 30};
+    }
+
+    private String pickGun(int y, double roll) {
+        int[] count = new int[4];
+        for (String gun : config.guns) count[tier(gun)]++;
+
+        double[] chances = tierChances(y);
+        double total = 0;
+        for (int i = 0; i < 4; i++) {
+            if (count[i] > 0) total += chances[i];
+        }
+
+        double left = roll * total;
+        for (String gun : config.guns) {
+            int t = tier(gun);
+            left -= chances[t] / count[t];
+            if (left < 0) return gun;
+        }
+        return config.guns.get(config.guns.size() - 1);
     }
 
     private void loadConfig() {
